@@ -31,8 +31,14 @@ jobs:
           RESPONSE=$(curl -s \
           -H "x-api-key: $CARDOG_API_KEY" \
           "https://api.cardog.app/v2/fuel/prices?area=CA-MB&fuel=diesel")
+          
+        
+          echo "Checking API response..."
+
+          echo "$RESPONSE" | jq '{latest, error, message}'
 
           PRICE=$(echo "$RESPONSE" | jq '.latest.medianCentsPerLitre / 100')
+
 
           TODAY=$(date +%F)
 
