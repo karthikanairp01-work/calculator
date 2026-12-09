@@ -1,12 +1,12 @@
 const GEOAPIFY_KEY = "734a9afc29864d52ad71ee7bae4c9521";
 
 const ORIGIN = {
-    lat: 23.9000,
-    lon: -34.9006
+    lat: 49.8751544,
+    lon: -97.0739435
 };
 
 const VEHICLE = {
-    labourRate: 20.80,
+    labourRate: 30.01,
     fuelConsumption: 38,
     costPerKm: 1.12
 };
@@ -274,7 +274,7 @@ async function calculateTrip(){
 
     <div class="summary-row">
         <span>Origin Yard</span>
-        <span>Test</span>
+        <span>16 Speers Road</span>
     </div>
 
     <div class="summary-row">
