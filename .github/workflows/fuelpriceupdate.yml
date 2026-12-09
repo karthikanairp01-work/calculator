@@ -28,11 +28,9 @@ jobs:
 
         run: |
 
-          RESPONSE=$(curl -s \
-          -H "x-api-key: $CARDOG_API_KEY" \
-          "https://api.cardog.app/v2/fuel/prices?area=CA-MB&fuel=diesel")
+         RESPONSE=$(curl -s \
+         "https://api.cardog.app/v2/fuel/prices?area=CA-MB&fuel=diesel")
           
-        
           echo "Checking API response..."
 
           echo "$RESPONSE" | jq '{latest, error, message}'
