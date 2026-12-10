@@ -1,42 +1,51 @@
 name: Update Fuel Price
 
 on:
-
   schedule:
     - cron: '0 12 * * *'
-
   workflow_dispatch:
 
 jobs:
-
   update-fuel-price:
-
     runs-on: ubuntu-latest
 
     permissions:
       contents: write
 
     steps:
-
       - name: Checkout Repository
         uses: actions/checkout@v4
 
       - name: Fetch Diesel Price
-
         env:
           CARDOG_API_KEY: ${{ secrets.CARDOG_API_KEY }}
-
         run: |
+          if [ -z "$CARDOG_API_KEY" ]; then
+            echo "::error::CARDOG_API_KEY is missing."
+            exit 1
+          fi
 
-         RESPONSE=$(curl -s \
-         "https://api.cardog.app/v2/fuel/prices?area=CA-MB&fuel=diesel")
-          
+          RESPONSE=$(curl -sS \
+            -H "x-api-key: $CARDOG_API_KEY" \
+            "https://api.cardog.app/v2/fuel/prices?area=CA-MB&fuel=diesel")
+
           echo "Checking API response..."
 
           echo "$RESPONSE" | jq '{latest, error, message}'
 
-          PRICE=$(echo "$RESPONSE" | jq '.latest.medianCentsPerLitre / 100')
+          PRICE=$(echo "$RESPONSE" | jq -r '
+            if (.latest.medianCentsPerLitre | type) == "number"
+               and .latest.medianCentsPerLitre > 0
+            then .latest.medianCentsPerLitre / 100
+            else empty
+            end
+          ')
 
+          if [ -z "$PRICE" ]; then
+            echo "::error::No valid diesel price received from Cardog."
+            echo "Previous fuel price will be preserved."
+            exit 1
+          fi
 
           TODAY=$(date +%F)
 
@@ -47,16 +56,20 @@ jobs:
           }
           EOF
 
+          echo "Diesel price updated successfully."
+          echo "Price: $PRICE CAD/L"
+          echo "Date: $TODAY"
+
       - name: Commit Updated File
-
         run: |
-
           git config user.name "github-actions"
           git config user.email "github-actions@github.com"
 
           git add config.json
 
-          git diff --staged --quiet || \
-          git commit -m "Update fuel price"
-
-          git push
+          if ! git diff --staged --quiet; then
+            git commit -m "Update fuel price"
+            git push
+          else
+            echo "No changes to commit."
+          fi
